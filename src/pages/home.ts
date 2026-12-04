@@ -30,9 +30,10 @@ export function renderHome(view: HTMLElement, search: HTMLInputElement): () => v
   const grid = view.querySelector<HTMLElement>('.game-grid')!;
   const empty = view.querySelector<HTMLElement>('.empty')!;
 
-  // 카테고리 칩 (각 카테고리의 게임 수 표시)
+  // 카테고리 칩 (각 카테고리의 게임 수 표시, 게임이 없는 카테고리는 숨김)
   for (const name of [ALL, ...categories]) {
     const total = name === ALL ? games.length : games.filter((g) => g.category === name).length;
+    if (total === 0) continue;
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'chip';

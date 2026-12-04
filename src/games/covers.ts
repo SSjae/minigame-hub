@@ -1,6 +1,7 @@
 /**
  * 게임 카드 표지 그림 (SVG, 4:3).
  * 실제 게임을 완성하면 게임 화면 캡처 이미지로 바꿔도 된다.
+ * snake / 2048 / memory 표지는 아직 만들지 않은 게임용으로 미리 그려 둔 것.
  */
 
 const FONT = `font-family="'Bricolage Grotesque', 'Pretendard Variable', sans-serif" font-weight="800"`;

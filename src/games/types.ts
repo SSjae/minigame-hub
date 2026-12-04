@@ -21,6 +21,8 @@ export interface MiniGame {
   badge?: string;
   /** 점수가 높을수록 좋은지 (반응 속도처럼 낮을수록 좋으면 false) */
   higherIsBetter: boolean;
+  /** 점수를 화면에 보여 줄 형식 (예: 245 → '245ms'). 없으면 '245점' */
+  formatScore?: (score: number) => string;
   /** container 안에 게임을 그리고 시작한다. 끝나면 onGameOver(점수)를 호출한다. */
   start(container: HTMLElement, onGameOver: (score: number) => void): void;
   /** 타이머, 이벤트 리스너 등을 정리한다. 여러 번 호출돼도 안전해야 한다. */

@@ -623,6 +623,10 @@ button {
   .game-card__cat {
     display: none;
   }
+
+  .game-stage {
+    padding: 12px;
+  }
 }
 
 @media (max-width: 480px) {

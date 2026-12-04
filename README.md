@@ -90,11 +90,11 @@ minigame-hub/
    │   └─ ranking.ts       ← (4단계) 게임별 순위표
    └─ games/
        ├─ types.ts         ← 게임 공통 규칙 (MiniGame 인터페이스, 카테고리)
-       ├─ covers.ts        ← 게임 카드 표지 그림 (SVG)
-       ├─ placeholder.ts   ← 아직 안 만든 게임 자리를 채우는 임시 게임
-       ├─ snake/           ← (2단계~) 게임마다 폴더 하나
-       │   └─ index.ts
-       └─ ...
+       ├─ covers.ts        ← 게임 카드 표지 그림 (SVG, 예정 게임 표지도 미리 그려 둠)
+       ├─ reaction/        ← 반응 속도 (완성) — 게임마다 폴더 하나
+       │   ├─ index.ts     ← 게임 로직
+       │   └─ style.css    ← 게임 전용 스타일
+       └─ ...              ← snake/, 2048/, memory/ (예정)
 ```
 
 > 표시가 `(N단계)`인 파일은 아직 만들지 않은 것.
@@ -118,6 +118,7 @@ export interface MiniGame {
   cover: string;           // 카드 표지 그림 (SVG 마크업, 4:3) — covers.ts
   badge?: string;          // 카드 배지 (예: 'NEW', 'HOT')
   higherIsBetter: boolean; // 점수가 높을수록 좋은지 (반응 속도처럼 낮을수록 좋으면 false)
+  formatScore?: (score: number) => string; // 점수 표시 형식 (예: 245 → '245ms'). 없으면 '245점'
   start(container: HTMLElement, onGameOver: (score: number) => void): void;
   stop(): void;            // 타이머, 이벤트 리스너 정리. 여러 번 호출돼도 안전해야 함
 }
@@ -125,14 +126,15 @@ export interface MiniGame {
 
 ```ts
 // src/games.ts
-import snake from './games/snake';
-export const games: MiniGame[] = [snake /*, 다른 게임들 */];
+import reaction from './games/reaction';
+export const games: MiniGame[] = [reaction /*, 새 게임 추가 */];
 ```
 
 - 게임 화면(`pages/play.ts`)이 `start()`를 부르고, 게임이 `onGameOver(점수)`를 부르면
   결과 화면(점수, 다시 하기, 다른 게임)을 보여 준다.
 - 화면을 떠나거나 다시 하기를 누르면 `stop()`이 호출된다.
-- 아직 만들지 않은 게임은 `createPlaceholderGame()`으로 자리를 채운다.
+- **완성된 게임만 목록에 올린다.** 아직 만들지 않은 게임은 등록하지 않는다.
+- 메인 화면의 카테고리 칩은 게임이 하나 이상 있는 카테고리만 보인다.
 
 ---
 
@@ -153,6 +155,7 @@ export const games: MiniGame[] = [snake /*, 다른 게임들 */];
 | id | text (PK) | 'snake', '2048' 등 |
 | title | text | 표시 이름 |
 | higher_is_better | boolean | 점수 정렬 방향 |
+| min_score | int (nullable) | 비정상 점수 거부용 하한 (예: 반응 속도 100ms 미만 거부) |
 | max_score | int (nullable) | 비정상 점수 거부용 상한 |
 
 ### scores — 플레이 기록
@@ -187,7 +190,7 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 
 브라우저에서 계산한 점수는 조작할 수 있다. 단계별로 대응한다.
 
-1. **초기**: DB에서 `max_score` 초과 점수 거부, 너무 짧은 간격의 연속 제출 제한
+1. **초기**: DB에서 `min_score` ~ `max_score` 범위를 벗어난 점수 거부, 너무 짧은 간격의 연속 제출 제한
 2. **나중에 필요하면**: Supabase Edge Function으로 점수를 받아 서버에서 검증
    (플레이 시간, 입력 기록 등 확인)
 
@@ -196,12 +199,24 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 ## 7. 개발 순서
 
 - [x] **1단계 — 뼈대**: Vite + TypeScript 프로젝트 생성, 메인 화면 카드 목록, 화면 전환
-  (임시 게임 4개: 스네이크, 2048, 카드 짝 맞추기, 반응 속도)
-- [ ] **2단계 — 첫 게임**: 게임 공통 규칙 정의, 첫 미니게임 1개 완성 (로그인 없이)
+  (당시 임시 게임 4개로 시작 → 2단계 이후 완성 안 된 임시 게임은 제거)
+- [x] **2단계 — 첫 게임**: 게임 공통 규칙 정의, 첫 미니게임 1개 완성 (로그인 없이)
+  → **반응 속도** 완성 (아래 "완성된 게임" 참고)
 - [ ] **3단계 — 로그인**: Supabase 프로젝트 생성, 로그인/로그아웃, 닉네임 설정
 - [ ] **4단계 — 점수/순위**: 점수 저장, 게임별 순위표, 내 최고 점수 표시
 - [ ] **5단계 — 게임 추가**: 미니게임 2~3개 더 추가
 - [ ] **6단계 — 배포**: Vercel/Netlify에 배포, 도메인 연결
+- [ ] **나중에 — 보드게임**: 혼자 하는 미니게임을 충분히 갖춘 뒤 추가 (아래 참고)
+
+### 완성된 게임
+
+**반응 속도** (`src/games/reaction/`)
+- 5라운드, 점수 = 5회 평균 반응 시간(ms), **낮을수록 좋음**
+- 빨간 화면 "기다리세요…" → 1.5~4초 뒤 무작위로 초록 "지금 누르세요!" → 누른 시간 기록
+- 부정 출발: 빨간 화면에서 누르거나 100ms 미만으로 누르면 그 라운드만 다시
+- 입력: **마우스 클릭, 모바일 터치만** (키보드 입력 없음). 누르는 순간(`pointerdown`)을 기록
+- 정확도: 초록 화면이 그려지는 프레임 시각부터, 이벤트 발생 시각(`event.timeStamp`)까지 잰다
+- 결과: 평균, 최고 기록, 부정 출발 횟수
 
 ### 후보 미니게임
 - 스네이크
@@ -210,6 +225,16 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 - 반응 속도 테스트
 - 지뢰찾기
 - 플래피 스타일 점프 게임
+
+> 당분간은 **혼자 할 수 있는 미니게임**만 만든다.
+
+### 나중에 — 보드게임 계획
+- 루미큐브, 티츄, 렉시오 같은 방식의 게임을 참고하되, **상표인 이름 · 로고 · 카드/타일 디자인은 쓰지 않고**
+  규칙 방식만 참고한 자체 게임으로 만든다. (예: 숫자 타일 조합 게임, 패 털기 카드 게임)
+- 순서: **AI(봇) 대전 먼저** → 규칙 엔진이 안정되면 온라인 실시간 대전
+- 온라인 대전에 필요한 것: Supabase Realtime, 서버에서 카드 섞기 · 분배 · 규칙 검사(상대 패 숨기기), 방/대기실, 재접속 처리
+- 순위는 최고 점수 대신 승률 또는 레이팅
+- 카테고리에 `보드게임` 추가
 
 ---
 

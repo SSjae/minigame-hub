@@ -39,7 +39,7 @@ export function renderPlay(view: HTMLElement, gameId: string): () => void {
 
   const handleGameOver = (score: number) => {
     game.stop();
-    resultScore.textContent = `${score}점`;
+    resultScore.textContent = game.formatScore ? game.formatScore(score) : `${score}점`;
     result.hidden = false;
     // 4단계: 로그인 상태면 여기서 점수를 저장한다.
   };
