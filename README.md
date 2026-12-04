@@ -1,4 +1,7 @@
-# minigame-hub
+# Tiny Arcade (minigame-hub)
+
+> 사이트 이름: **Tiny Arcade** · 부제: 미니게임 모음
+> 저장소/폴더 이름은 `minigame-hub` 그대로 사용한다.
 
 여러 미니게임을 한곳에 모아 놓은 웹사이트.
 메인 화면에 게임 카드가 나열되어 있고, 카드를 누르면 해당 게임을 플레이한다.
@@ -15,6 +18,7 @@
 | 언어 | TypeScript 7 | 프론트엔드 전체 (게임 포함) |
 | 빌드/개발 서버 | Vite 8 | 개발 중 자동 새로고침, 배포용 빌드 |
 | 화면 전환 | 해시 라우팅 (직접 구현) | `#/`, `#/play/<게임id>` — 별도 서버 설정 없이 어디든 배포 가능 |
+| 폰트 | `Pretendard`(본문, jsDelivr) · `Bricolage Grotesque`(로고·표지·큰 숫자, Google Fonts) | |
 | 게임 그리기 | HTML Canvas / DOM | 게임 화면 |
 | 로그인 | Supabase Auth | 이메일 로그인, 소셜 로그인(구글 등) |
 | 데이터베이스 | Supabase (PostgreSQL) | 점수 저장, 순위 조회 |
@@ -41,10 +45,21 @@
 
 | 화면 | 내용 |
 |---|---|
-| 메인 | 게임 카드(썸네일, 이름, 내 최고 점수), 로그인 버튼 |
+| 공통 헤더 | 로고, 메뉴(게임 / 랭킹), 게임 검색, 로그인 · 회원가입 |
+| 메인 | 카테고리 필터 칩, 게임 카드 그리드(표지, 이름, 배지, 카테고리) |
 | 로그인 | 이메일 / 소셜 로그인 |
-| 게임 | 게임 플레이 영역, 현재 점수, 다시 하기 / 목록으로 |
+| 게임 | 게임 플레이 영역, 현재 점수, 다시 하기 / 다른 게임 |
 | 순위 | 게임별 TOP 순위, 내 순위 |
+
+### 디자인 방향 — 갤러리 스타일
+- 작품 갤러리 사이트를 참고한 구성: **UI는 흰 배경에 조용하게, 색과 개성은 게임 표지가 담당**
+- 얇은 헤더 + 가운데 검색창, 회색 바 안의 **카테고리 필터 칩**(전체 / 퍼즐 / 액션 / 반응속도 / 기억력)
+- **4열 그리드, 4:3 표지**(태블릿 3열 → 모바일 2열 → 좁은 폰 1열)
+- 표지 아래 한 줄 정보: 아이콘 동그라미 + 이름 + `HOT`/`NEW` 배지 + 카테고리
+- 마우스를 올리면 표지가 살짝 확대되고 "플레이 ▶" 표시
+- 게임 표지는 `src/games/covers.ts`에서 SVG로 그린다 (큰 영문 타이포 + 게임 상징 도형). 실제 게임이 완성되면 캡처 이미지로 바꿔도 된다
+- 검색은 헤더 검색창에서 이름 · 설명 · 카테고리로 바로 걸러진다
+- 라이트 테마 하나만 사용, 색 값은 `src/style.css` 맨 위 `:root` 변수에 모여 있다
 
 ---
 
@@ -62,19 +77,20 @@ minigame-hub/
 │   └─ favicon.svg
 └─ src/
    ├─ main.ts              ← 시작점, 공통 헤더, 화면 전환(해시 라우팅)
-   ├─ style.css            ← 공통 스타일 (라이트/다크 모드)
-   ├─ games.ts             ← 게임 목록 등록
+   ├─ style.css            ← 공통 스타일 (갤러리 디자인, 색 변수)
+   ├─ games.ts             ← 게임 목록 등록, 카테고리 목록
    ├─ lib/                 ← (3단계~)
    │   ├─ supabase.ts      ← Supabase 연결
    │   ├─ auth.ts          ← 로그인/로그아웃, 현재 사용자
    │   └─ scores.ts        ← 점수 저장, 순위 조회
    ├─ pages/
-   │   ├─ home.ts          ← 게임 카드 목록
+   │   ├─ home.ts          ← 카테고리 필터, 검색, 게임 카드 그리드
    │   ├─ play.ts          ← 게임을 불러와 실행, 게임 오버 결과 표시
    │   ├─ login.ts         ← (3단계)
    │   └─ ranking.ts       ← (4단계) 게임별 순위표
    └─ games/
-       ├─ types.ts         ← 게임 공통 규칙 (MiniGame 인터페이스)
+       ├─ types.ts         ← 게임 공통 규칙 (MiniGame 인터페이스, 카테고리)
+       ├─ covers.ts        ← 게임 카드 표지 그림 (SVG)
        ├─ placeholder.ts   ← 아직 안 만든 게임 자리를 채우는 임시 게임
        ├─ snake/           ← (2단계~) 게임마다 폴더 하나
        │   └─ index.ts
@@ -95,9 +111,12 @@ minigame-hub/
 export interface MiniGame {
   id: string;              // 'snake' — 주소(#/play/snake)와 DB의 games.id에 쓰임
   title: string;           // '스네이크'
-  description: string;     // 카드에 보이는 한 줄 설명
-  icon: string;            // 카드 썸네일 자리의 이모지 (나중에 이미지로 교체 가능)
-  color: string;           // 카드 썸네일 배경색
+  description: string;     // 한 줄 설명 (게임 화면, 검색에 쓰임)
+  category: GameCategory;  // '퍼즐' | '액션' | '반응속도' | '기억력'
+  icon: string;            // 작은 아이콘 이모지 (카드 아래 동그라미, 게임 화면 제목 옆)
+  color: string;           // 대표색 (아이콘 동그라미 배경)
+  cover: string;           // 카드 표지 그림 (SVG 마크업, 4:3) — covers.ts
+  badge?: string;          // 카드 배지 (예: 'NEW', 'HOT')
   higherIsBetter: boolean; // 점수가 높을수록 좋은지 (반응 속도처럼 낮을수록 좋으면 false)
   start(container: HTMLElement, onGameOver: (score: number) => void): void;
   stop(): void;            // 타이머, 이벤트 리스너 정리. 여러 번 호출돼도 안전해야 함
@@ -111,7 +130,7 @@ export const games: MiniGame[] = [snake /*, 다른 게임들 */];
 ```
 
 - 게임 화면(`pages/play.ts`)이 `start()`를 부르고, 게임이 `onGameOver(점수)`를 부르면
-  결과 화면(점수, 다시 하기, 목록으로)을 보여 준다.
+  결과 화면(점수, 다시 하기, 다른 게임)을 보여 준다.
 - 화면을 떠나거나 다시 하기를 누르면 `stop()`이 호출된다.
 - 아직 만들지 않은 게임은 `createPlaceholderGame()`으로 자리를 채운다.
 

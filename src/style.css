@@ -1,30 +1,24 @@
+/* =========================================================
+   Tiny Arcade — 갤러리 스타일
+   UI는 흰 배경에 조용하게, 색과 개성은 게임 표지(썸네일)가 담당
+   ========================================================= */
+
 :root {
-  --bg: #f5f6fa;
-  --surface: #ffffff;
-  --text: #1d2130;
-  --muted: #6b7280;
-  --border: #e4e6ec;
-  --accent: #4f46e5;
-  --accent-text: #ffffff;
-  --shadow: 0 12px 28px rgb(15 23 42 / 0.12);
-  --radius: 16px;
+  --bg: #ffffff;
+  --text: #111111;
+  --muted: #727272;
+  --line: #ebebeb;
+  --soft: #f3f3f3;
+  --dark: #111111;
+  --accent: #ff8a3d;
 
-  color-scheme: light dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --font: 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  --font-display: 'Bricolage Grotesque', var(--font);
+
+  color-scheme: light;
+  font-family: var(--font);
   line-height: 1.5;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1016;
-    --surface: #181b24;
-    --text: #e8eaf0;
-    --muted: #9aa0ad;
-    --border: #2a2e3a;
-    --accent: #818cf8;
-    --accent-text: #0e1016;
-    --shadow: 0 12px 28px rgb(0 0 0 / 0.45);
-  }
+  -webkit-font-smoothing: antialiased;
 }
 
 *,
@@ -37,6 +31,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
+  font-size: 15px;
 }
 
 a {
@@ -44,91 +39,196 @@ a {
   text-decoration: none;
 }
 
+button {
+  font: inherit;
+}
+
 [hidden] {
   display: none !important;
 }
 
-/* ---------- 레이아웃 ---------- */
+:focus-visible {
+  outline: 2px solid var(--dark);
+  outline-offset: 2px;
+}
+
+/* ---------- 헤더 ---------- */
 
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 10;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  z-index: 20;
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(10px);
 }
 
 .site-header__inner {
-  max-width: 1080px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 14px 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 28px;
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
 }
 
-.container {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 28px 16px 56px;
+.logo__mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: conic-gradient(#c8f53c 0 25%, #6e4bff 0 50%, #111 0 75%, #ff8a3d 0);
+  transition: transform 0.3s;
 }
 
-.page-title {
-  margin: 0;
-  font-size: 1.6rem;
+.logo:hover .logo__mark {
+  transform: rotate(90deg);
 }
 
-.subtitle {
-  margin: 4px 0 24px;
+.logo__dot {
+  color: var(--accent);
+}
+
+.nav {
+  display: flex;
+  gap: 20px;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.nav__link {
+  color: var(--muted);
+  transition: color 0.15s;
+}
+
+.nav__link:hover,
+.nav__link.is-active {
+  color: var(--text);
+}
+
+.nav__link.is-soon {
+  cursor: default;
+}
+
+.nav__link.is-soon:hover {
   color: var(--muted);
 }
 
-/* ---------- 버튼 ---------- */
+.nav__link em {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--dark);
+  color: #fff;
+  font-style: normal;
+  font-size: 0.66rem;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+
+.search {
+  flex: 1;
+  max-width: 560px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--muted);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.search:focus-within {
+  background: #fff;
+  box-shadow: 0 0 0 1.5px var(--dark);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.auth {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.auth .btn:disabled {
+  opacity: 0.55;
+}
+
+/* ---------- 버튼, 태그 ---------- */
 
 .btn {
+  height: 40px;
+  padding: 0 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 18px;
   border: 1px solid transparent;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-text);
-  font: inherit;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--text);
+  font-size: 0.92rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: filter 0.15s, background 0.15s;
+  transition: background 0.15s, transform 0.1s;
 }
 
-.btn:hover:not(:disabled) {
-  filter: brightness(1.08);
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn:disabled {
-  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.btn--ghost {
+.btn--dark {
+  background: var(--dark);
+  color: #fff;
+}
+
+.btn--dark:hover:not(:disabled) {
+  background: #333;
+}
+
+.btn--outline {
+  background: #fff;
+  border-color: var(--dark);
+}
+
+.btn--outline:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+.btn--text {
+  padding: 0 10px;
   background: transparent;
-  color: var(--text);
-  border-color: var(--border);
 }
 
-.btn--ghost:hover:not(:disabled) {
-  background: var(--bg);
-}
-
-.btn--sm {
-  padding: 6px 12px;
-  font-size: 0.9rem;
+.btn--text:hover:not(:disabled) {
+  background: var(--soft);
 }
 
 .btn-row {
@@ -138,123 +238,323 @@ a {
   gap: 8px;
 }
 
-.badge {
+.tag {
   display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  padding: 0 5px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.avatar {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c);
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.avatar--lg {
+  width: 40px;
+  height: 40px;
+  font-size: 1.2rem;
+}
+
+/* ---------- 레이아웃 ---------- */
+
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 6px 24px 80px;
+}
+
+/* ---------- 메인: 필터 바 ---------- */
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 32px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip,
+.filter-reset {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  background: #fafafa;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--dark);
+  color: #fff;
+}
+
+.chip__count {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.chip[aria-pressed='true'] .chip__count {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.filter-reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- 메인: 목록 제목 ---------- */
+
+.list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.list-head__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.count {
+  padding: 0 5px;
+  border: 1px solid var(--dark);
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.list-head__desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.list-head__desc strong {
+  color: var(--text);
   font-weight: 600;
 }
 
-/* ---------- 메인: 게임 카드 ---------- */
+/* ---------- 메인: 게임 카드 그리드 ---------- */
 
 .game-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 36px 20px;
 }
 
 .game-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-
-.game-card:hover,
-.game-card:focus-visible {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow);
+  display: block;
 }
 
 .game-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: none;
+}
+
+.game-card:focus-visible .game-card__thumb {
+  outline: 2px solid var(--dark);
+  outline-offset: 3px;
 }
 
 .game-card__thumb {
-  aspect-ratio: 16 / 10;
-  display: grid;
-  place-items: center;
-  font-size: 3.5rem;
-  background: linear-gradient(135deg, var(--card-color), color-mix(in srgb, var(--card-color) 60%, #000));
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--soft);
 }
 
-.game-card__body {
+.game-card__thumb svg {
   display: block;
-  padding: 12px 14px 16px;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.game-card:hover .game-card__thumb svg {
+  transform: scale(1.045);
+}
+
+.game-card__play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.game-card:hover .game-card__play,
+.game-card:focus-visible .game-card__play {
+  opacity: 1;
+  transform: none;
+}
+
+.game-card__meta {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
 }
 
 .game-card__title {
-  display: block;
-  font-weight: 700;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.game-card__desc {
-  display: block;
-  margin-top: 2px;
+.game-card__cat {
+  margin-left: auto;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 72px 0;
+  text-align: center;
+  color: var(--muted);
 }
 
 /* ---------- 게임 화면 ---------- */
 
-.play-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+.back {
+  display: inline-block;
+  margin: 10px 0 20px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  transition: color 0.15s;
 }
 
-.play-header__title {
+.back:hover {
+  color: var(--text);
+}
+
+.play-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.play-title h1 {
   margin: 0;
-  font-size: 1.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.play-desc {
+  margin: 6px 0 24px;
+  color: var(--muted);
 }
 
 .game-stage {
-  min-height: 380px;
+  min-height: 420px;
   display: grid;
   place-items: center;
   padding: 24px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
 }
 
 .result {
   margin-top: 16px;
-  padding: 20px;
+  padding: 28px 24px;
+  border-radius: 12px;
+  background: var(--soft);
   text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  animation: rise 0.25s ease-out;
 }
 
 .result__label {
   margin: 0;
   color: var(--muted);
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .result__score {
-  margin: 4px 0 16px;
-  font-size: 2rem;
+  margin: 2px 0 18px;
+  font-family: var(--font-display);
+  font-size: 3rem;
   font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
 }
 
-.empty {
-  padding: 48px 0;
-  text-align: center;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ---------- 임시 게임 ---------- */
@@ -265,10 +565,81 @@ a {
 
 .placeholder__text {
   color: var(--muted);
+  font-size: 0.92rem;
 }
 
 .placeholder__score {
-  margin: 8px 0 16px;
-  font-size: 2.5rem;
+  margin: 8px 0 20px;
+  font-family: var(--font-display);
+  font-size: 3.4rem;
   font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+/* ---------- 반응형 ---------- */
+
+@media (max-width: 1024px) {
+  .game-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header__inner {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 10px 16px;
+  }
+
+  .nav,
+  .auth .btn--text {
+    display: none;
+  }
+
+  .search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .container {
+    padding: 6px 16px 64px;
+  }
+
+  .filter-bar {
+    margin-bottom: 24px;
+  }
+
+  .filter-reset {
+    display: none;
+  }
+
+  .game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
+
+  .game-card__cat {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .game-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .game-card__cat {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

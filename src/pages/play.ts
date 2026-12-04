@@ -10,23 +10,26 @@ export function renderPlay(view: HTMLElement, gameId: string): () => void {
     view.innerHTML = `
       <div class="empty">
         <p>게임을 찾을 수 없어요.</p>
-        <a class="btn" href="#/">목록으로</a>
+        <a class="btn btn--dark" href="#/">전체 게임 보기</a>
       </div>`;
     return () => {};
   }
 
   view.innerHTML = `
-    <div class="play-header">
-      <a class="btn btn--ghost btn--sm" href="#/">← 목록</a>
-      <h1 class="play-header__title">${game.icon} ${game.title}</h1>
+    <a class="back" href="#/">← 전체 게임</a>
+    <div class="play-title">
+      <span class="avatar avatar--lg" style="--c: ${game.color}" aria-hidden="true">${game.icon}</span>
+      <h1>${game.title}</h1>
+      <span class="tag">${game.category}</span>
     </div>
+    <p class="play-desc">${game.description}</p>
     <div class="game-stage"></div>
     <div class="result" hidden>
-      <p class="result__label">게임 오버</p>
+      <p class="result__label">Game Over</p>
       <p class="result__score"></p>
       <div class="btn-row">
-        <button class="btn" data-action="retry">다시 하기</button>
-        <a class="btn btn--ghost" href="#/">목록으로</a>
+        <button class="btn btn--dark" data-action="retry">다시 하기</button>
+        <a class="btn btn--outline" href="#/">다른 게임</a>
       </div>
     </div>`;
 

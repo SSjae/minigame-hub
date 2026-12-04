@@ -13,12 +13,12 @@ export function createPlaceholderGame(info: GameInfo): MiniGame {
       let score = 0;
       container.innerHTML = `
         <div class="placeholder">
-          <span class="badge">준비 중</span>
+          <span class="tag">준비 중</span>
           <p class="placeholder__text">아직 만들고 있는 게임이에요.<br />아래 버튼으로 점수 흐름만 시험해 볼 수 있어요.</p>
           <p class="placeholder__score">0</p>
           <div class="btn-row">
-            <button class="btn" data-action="add">+10점</button>
-            <button class="btn btn--ghost" data-action="end">게임 오버</button>
+            <button class="btn btn--dark" data-action="add">+10점</button>
+            <button class="btn btn--outline" data-action="end">게임 오버</button>
           </div>
         </div>`;
 
